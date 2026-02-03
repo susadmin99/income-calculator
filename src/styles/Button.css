@@ -1,0 +1,8 @@
+.button {
+  background: var(--primary);
+  color: var(--text);
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+    cursor: pointer;
+}
