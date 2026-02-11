@@ -55,12 +55,6 @@ export default function Home() {
 
         <Card>
           <div className="section">
-              <CompoundInterestCalculator />
-          </div>
-        </Card>
-
-        <Card>
-          <div className="section">
               <LoanCalculator />
           </div>
         </Card>
@@ -68,6 +62,12 @@ export default function Home() {
         <Card>
           <div className="section">
               <CryptoProfitCalculator />
+          </div>
+        </Card>
+
+        <Card>
+          <div className="section">
+              <CompoundInterestCalculator />
           </div>
         </Card>
 

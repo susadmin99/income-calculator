@@ -5,61 +5,115 @@ import Button from "../ui/Button";
 export default function IncomeCalculator() {
   const [hourlyRate, setHourlyRate] = useState<number>(20);
   const [hoursPerWeek, setHoursPerWeek] = useState<number>(40);
-  const [monthlyIncome, setMonthlyIncome] = useState<number | null>(null);
-  const [yearlyIncome, setYearlyIncome] = useState<number | null>(null);
+  const [overtimeHours, setOvertimeHours] = useState<number>(0);
+  const [overtimeMultiplier, setOvertimeMultiplier] = useState<number>(1.5);
+  const [taxRate, setTaxRate] = useState<number>(20);
+  const [unpaidWeeks, setUnpaidWeeks] = useState<number>(0);
+
+  const [result, setResult] = useState<any>(null);
 
   const calculateIncome = () => {
-    const weekly = hourlyRate * hoursPerWeek;
-    const monthly = weekly * 4.33; // average weeks per month
-    const yearly = weekly * 52;
+    const regularWeekly = hourlyRate * hoursPerWeek;
+    const overtimeWeekly =
+      hourlyRate * overtimeMultiplier * overtimeHours;
 
-    setMonthlyIncome(Number(monthly.toFixed(2)));
-    setYearlyIncome(Number(yearly.toFixed(2)));
+    const totalWeekly = regularWeekly + overtimeWeekly;
+
+    const yearlyGross = totalWeekly * (52 - unpaidWeeks);
+    const monthlyGross = yearlyGross / 12;
+
+    const taxes = yearlyGross * (taxRate / 100);
+    const yearlyNet = yearlyGross - taxes;
+    const monthlyNet = yearlyNet / 12;
+    const weeklyNet = yearlyNet / (52 - unpaidWeeks);
+
+    setResult({
+      regularWeekly,
+      overtimeWeekly,
+      totalWeekly,
+      yearlyGross,
+      monthlyGross,
+      yearlyNet,
+      monthlyNet,
+      weeklyNet,
+      taxes
+    });
   };
 
   return (
     <section id="income">
-      <h2 className="card-title">💰 Income Calculator</h2>
+      <h2 className="card-title">💰 Advanced Income Calculator</h2>
+
       <p style={{ color: "#6b7280", marginBottom: "1rem" }}>
-        Calculate your monthly and yearly income based on your hourly wage and
-        weekly working hours.
+        This income calculator helps you estimate your real earnings based on your hourly wage, overtime, taxes, and unpaid time off.
       </p>
+
       <p>
-        The income calculator estimates monthly and yearly earnings based on hourly wage
-        and weekly working hours. This tool is useful for freelancers, part-time workers
-        and anyone who wants to understand their income better.
+      Enter your hourly rate and weekly working hours to see your gross and net income breakdown — including monthly and yearly totals. You can also add overtime pay, tax rate, and unpaid weeks to get a more accurate picture of your take-home pay.
       </p>
 
-    <div className="calculator-content">
-      <Input
-        label="Hourly Rate ($)"
-        value={hourlyRate}
-        onChange={setHourlyRate}
-      />
-      <Input
-        label="Hours Per Week"
-        value={hoursPerWeek}
-        onChange={setHoursPerWeek}
-      />
+      <p>
+      This tool is ideal for freelancers, part-time workers, and employees who want to better understand their salary and plan their budget effectively.
+      </p>
 
-      <Button text="Calculate Income" onClick={calculateIncome} />
-    </div>
+      <div className="calculator-grid">
 
-      {monthlyIncome !== null && yearlyIncome !== null && (
-        <div style={{ marginTop: "1rem", fontSize: "1.2rem", color: "#16a34a" }}>
-          <p>
-            Monthly Income: <strong style={{ color: "#16a34a"}}>${monthlyIncome.toLocaleString()}</strong>
-          </p>
-          <p>
-            Yearly Income: <strong style={{ color: "#16a34a"}}>${yearlyIncome.toLocaleString()}</strong>
-          </p>
+        <Input
+          label="Hourly Rate ($)"
+          value={hourlyRate}
+          onChange={setHourlyRate}
+        />
+
+        <Input
+          label="Regular Hours Per Week"
+          value={hoursPerWeek}
+          onChange={setHoursPerWeek}
+        />
+
+        <Input
+          label="Overtime Hours Per Week"
+          value={overtimeHours}
+          onChange={setOvertimeHours}
+        />
+
+        <Input
+          label="Overtime Multiplier (e.g. 1.5)"
+          value={overtimeMultiplier}
+          onChange={setOvertimeMultiplier}
+        />
+
+        <Input
+          label="Tax Rate (%)"
+          value={taxRate}
+          onChange={setTaxRate}
+        />
+
+        <Input
+          label="Unpaid Weeks Per Year"
+          value={unpaidWeeks}
+          onChange={setUnpaidWeeks}
+        />
+
+        <Button text="Calculate Income" onClick={calculateIncome} />
+      </div>
+
+      {result && (
+        <div className="result-card">
+
+          <h3>📊 Gross Income</h3>
+          <p>Weekly: <strong>${result.totalWeekly.toFixed(2)}</strong></p>
+          <p>Monthly: <strong>${result.monthlyGross.toFixed(2)}</strong></p>
+          <p>Yearly: <strong>${result.yearlyGross.toFixed(2)}</strong></p>
+
+          <h3>💸 Taxes</h3>
+          <p>Yearly Taxes Paid: <strong>${result.taxes.toFixed(2)}</strong></p>
+
+          <h3>✅ Net Income (After Tax)</h3>
+          <p>Weekly: <strong>${result.weeklyNet.toFixed(2)}</strong></p>
+          <p>Monthly: <strong>${result.monthlyNet.toFixed(2)}</strong></p>
+          <p>Yearly: <strong>${result.yearlyNet.toFixed(2)}</strong></p>
         </div>
       )}
-
-      <p style={{ marginTop: "1rem" }}>
-        This income calculator helps estimate earnings from hourly wages. Results
-        are approximate and do not include taxes or deductions.
-      </p>
     </section>
   );
 }

@@ -5,47 +5,92 @@ import Button from "../ui/Button";
 export default function SavingsGoalCalculator() {
   const [goalAmount, setGoalAmount] = useState<number>(10000);
   const [monthlySavings, setMonthlySavings] = useState<number>(500);
-  const [monthsNeeded, setMonthsNeeded] = useState<number | null>(null);
+  const [startingAmount, setStartingAmount] = useState<number>(0);
+  const [interestRate, setInterestRate] = useState<number>(3);
+  const [result, setResult] = useState<any>(null);
 
   const calculateSavingsTime = () => {
     if (monthlySavings <= 0) return;
 
-    const months = goalAmount / monthlySavings;
-    setMonthsNeeded(Number(months.toFixed(1)));
+    const monthlyRate = interestRate / 100 / 12;
+
+    let balance = startingAmount;
+    let months = 0;
+    let totalContributions = 0;
+
+    while (balance < goalAmount && months < 1000) {
+      balance += monthlySavings;
+      totalContributions += monthlySavings;
+      balance += balance * monthlyRate;
+      months++;
+    }
+
+    const totalInterest = balance - totalContributions - startingAmount;
+
+    setResult({
+      months,
+      finalBalance: balance,
+      totalContributions,
+      totalInterest
+    });
   };
 
   return (
     <section id="savings">
-      <h2 className="card-title">💾 Savings Goal Calculator</h2>
-      <p style={{ color: "#6b7280", marginBottom: "1rem" }}>
-        Find out how many months it will take to reach your savings goal based on
-        your monthly contributions.
-      </p>
-      <p>
-        The savings goal calculator shows how long it will take to reach your financial
-        goal based on how much you save each month. This tool is useful for planning
-        vacations, emergency funds or large purchases.
-        </p>
+      <h2 className="card-title">💾 Advanced Savings Goal Calculator</h2>
 
-      <div className="calculator-content">
+      <p style={{ color: "#6b7280", marginBottom: "1rem" }}>
+        Use this savings goal calculator to find out how long it will take to reach your financial target.
+      </p>
+
+      <p>
+      Enter your goal amount, current savings, monthly contributions, and expected interest rate to estimate when you will reach your goal. The calculator also shows how much of your final balance comes from your own contributions and how much comes from earned interest.
+      </p>
+
+      <p>
+      This tool is ideal for planning an emergency fund, vacation savings, a down payment, or any long-term financial goal.
+      </p>
+
+      <div className="calculator-grid">
+
         <Input
           label="Savings Goal ($)"
           value={goalAmount}
           onChange={setGoalAmount}
         />
+
+        <Input
+          label="Current Savings ($)"
+          value={startingAmount}
+          onChange={setStartingAmount}
+        />
+
         <Input
           label="Monthly Savings ($)"
           value={monthlySavings}
           onChange={setMonthlySavings}
         />
 
-        <Button text="Calculate Time to Goal" onClick={calculateSavingsTime} />
+        <Input
+          label="Annual Interest Rate (%)"
+          value={interestRate}
+          onChange={setInterestRate}
+        />
+
+        <Button text="Calculate Savings Plan" onClick={calculateSavingsTime} />
       </div>
 
-      {monthsNeeded !== null && (
-        <div style={{ marginTop: "1rem", fontSize: "1.2rem", color: "#16a34a" }}>
-          You will reach your goal in{" "}
-          <strong>{monthsNeeded}</strong> months.
+      {result && (
+        <div className="result-card">
+
+          <h3>📅 Time to Reach Goal</h3>
+          <p><strong>{result.months}</strong> months</p>
+
+          <h3>💰 Savings Breakdown</h3>
+          <p>Total Contributions: <strong>${result.totalContributions.toFixed(2)}</strong></p>
+          <p>Total Interest Earned: <strong>${result.totalInterest.toFixed(2)}</strong></p>
+          <p>Final Balance: <strong>${result.finalBalance.toFixed(2)}</strong></p>
+
         </div>
       )}
     </section>

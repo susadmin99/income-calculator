@@ -1,8 +1,35 @@
-.input {
+/* .input {
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
   padding: 0.5rem;
   border-radius: 6px;
   width: 100%;
+} */
+
+.input {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem; /* slightly wider padding for touch */
+  border-radius: 6px;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: 1rem; /* default font size */
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Focus style for better accessibility */
+.input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+}
+
+/* Mobile optimization */
+@media (max-width: 768px) {
+  .input {
+    font-size: 1.1rem;  /* slightly bigger font for small screens */
+    padding: 0.6rem 0.75rem; /* easier to tap on mobile */
+  }
 }

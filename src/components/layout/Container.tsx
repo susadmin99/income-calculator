@@ -8,7 +8,7 @@ interface Props {
 
 export default function Container({ children }: Props) {
   return (
-    <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "1rem" }}>
+    <div style={{ maxWidth: "1000px", margin: "0 auto", padding: "1rem" }}>
       {children}
     </div>
   );
